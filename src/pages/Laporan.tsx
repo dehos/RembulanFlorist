@@ -66,7 +66,7 @@ export default function Laporan() {
   }, [bulan])
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <Input type="month" value={bulan} onChange={(e) => setBulan(e.target.value)} />
       {err && <p className="text-sm text-destructive">{err}</p>}
       {!d ? (
@@ -84,7 +84,7 @@ export default function Laporan() {
             <CardHeader><CardTitle>Produk terlaris</CardTitle></CardHeader>
             <CardContent>
               {d.terlaris.length === 0 ? <p className="text-sm text-muted-foreground">Belum ada data.</p> : (
-                <ol className="grid gap-1 text-sm">
+                <ol className="grid grid-cols-1 gap-1 text-sm">
                   {d.terlaris.map(([n, q], i) => (
                     <li key={n} className="flex justify-between"><span>{i + 1}. {n}</span><span className="font-semibold">{q}</span></li>
                   ))}
@@ -97,7 +97,7 @@ export default function Laporan() {
             <CardHeader><CardTitle>Pemakaian bahan</CardTitle></CardHeader>
             <CardContent>
               {d.pemakaian.length === 0 ? <p className="text-sm text-muted-foreground">Belum ada pemakaian (atur resep di tab Stok).</p> : (
-                <ul className="grid gap-1 text-sm">
+                <ul className="grid grid-cols-1 gap-1 text-sm">
                   {d.pemakaian.map(([n, q, s]) => (
                     <li key={n} className="flex justify-between"><span>{n}</span><span className="font-semibold">{q} {s}</span></li>
                   ))}
@@ -110,7 +110,7 @@ export default function Laporan() {
             <Card>
               <CardHeader><CardTitle>Stok menipis</CardTitle></CardHeader>
               <CardContent>
-                <ul className="grid gap-1 text-sm">
+                <ul className="grid grid-cols-1 gap-1 text-sm">
                   {d.menipis.map((b) => (
                     <li key={b.id} className="flex justify-between"><span>{b.nama}</span><span className="font-semibold text-destructive">{Number(b.stok)} {b.satuan}</span></li>
                   ))}

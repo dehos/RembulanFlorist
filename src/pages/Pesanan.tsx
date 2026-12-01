@@ -46,7 +46,7 @@ export default function Pesanan() {
   }, [sales, filter])
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <div className="grid grid-cols-3 gap-2">
         <Button size="sm" variant={filter === "semua" ? "default" : "outline"} onClick={() => setFilter("semua")}>Semua</Button>
         <Button size="sm" variant={filter === "belum" ? "default" : "outline"} onClick={() => setFilter("belum")}>Belum lunas</Button>
@@ -154,8 +154,8 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
           <DialogDescription>{sale ? `${tglId(sale.tanggal)} · ${sale.metode === "kirim" ? "Kirim" : "Ambil"} ${sale.tgl_kirim ? tglId(sale.tgl_kirim) : ""}` : "Memuat..."}</DialogDescription>
         </DialogHeader>
         {sale && (
-          <div className="grid gap-3 text-sm">
-            <div className="grid gap-1">
+          <div className="grid grid-cols-1 gap-3 text-sm">
+            <div className="grid grid-cols-1 gap-1">
               {items.map((i) => (
                 <div key={i.id} className="flex justify-between gap-2"><span>{i.nama} × {i.qty}</span><span>{rp(i.qty * i.harga)}</span></div>
               ))}
@@ -165,7 +165,7 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
             {sale.alamat_kirim && <div className="text-xs text-muted-foreground">Alamat: {sale.alamat_kirim}</div>}
             {sale.catatan && <div className="text-xs text-muted-foreground">Catatan: {sale.catatan}</div>}
 
-            <div className="grid gap-1">
+            <div className="grid grid-cols-1 gap-1">
               <div className="font-semibold">Pembayaran</div>
               {pays.length === 0 && <div className="text-xs text-muted-foreground">Belum ada pembayaran.</div>}
               {pays.map((p) => (
@@ -177,8 +177,8 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
             </div>
 
             {Number(sale.sisa) > 0 && (
-              <div className="grid gap-2">
-                <div className="grid grid-cols-[1fr_7rem] gap-2">
+              <div className="grid grid-cols-1 gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
                   <Input type="number" inputMode="numeric" placeholder="Jumlah bayar" value={jumlah} onChange={(e) => setJumlah(e.target.value)} />
                   <NativeSelect value={metode} onChange={(e) => setMetode(e.target.value)}>
                     <option value="tunai">Tunai</option>

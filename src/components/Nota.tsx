@@ -69,7 +69,7 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
         {!d ? (
           <p className="py-6 text-center text-sm text-muted-foreground">Memuat...</p>
         ) : (
-          <div className="grid gap-3 text-sm">
+          <div className="grid grid-cols-1 gap-3 text-sm">
             <div className="text-center">
               <div className="text-lg font-bold">🌸 Florist</div>
               <div className="text-xs text-muted-foreground">{d.sale.no_nota} · {tglId(d.sale.tanggal)}</div>
@@ -80,7 +80,7 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
                 {d.cust.hp && <div className="text-xs text-muted-foreground">{d.cust.hp}</div>}
               </div>
             )}
-            <div className="grid gap-1 border-y py-2">
+            <div className="grid grid-cols-1 gap-1 border-y py-2">
               {d.items.map((i) => (
                 <div key={i.id} className="flex justify-between gap-2">
                   <span>{i.nama} × {i.qty}</span>
@@ -91,7 +91,7 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
                 <div className="flex justify-between"><span>Ongkir</span><span>{rp(d.sale.ongkir)}</span></div>
               )}
             </div>
-            <div className="grid gap-1">
+            <div className="grid grid-cols-1 gap-1">
               <div className="flex justify-between text-base font-bold"><span>Total</span><span>{rp(d.sale.total)}</span></div>
               <div className="flex justify-between"><span>Dibayar</span><span>{rp(d.sale.dibayar)}</span></div>
               {d.sale.sisa > 0 && <div className="flex justify-between font-semibold"><span>Sisa</span><span>{rp(d.sale.sisa)}</span></div>}

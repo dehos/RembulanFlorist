@@ -116,7 +116,7 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <div className="relative">
         <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
         <Input className="pl-9" placeholder="Cari produk..." value={cari} onChange={(e) => setCari(e.target.value)} />
@@ -143,9 +143,9 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
       )}
 
       <Card>
-        <CardContent className="grid gap-2 pt-4">
+        <CardContent className="grid grid-cols-1 gap-2 pt-4">
           <Label>Item di luar katalog</Label>
-          <div className="grid grid-cols-[1fr_7rem_auto] gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem_auto] gap-2">
             <Input placeholder="Nama item" value={bebasNama} onChange={(e) => setBebasNama(e.target.value)} />
             <Input type="number" inputMode="numeric" placeholder="Harga" value={bebasHarga} onChange={(e) => setBebasHarga(e.target.value)} />
             <Button variant="secondary" size="icon" onClick={tambahBebas} aria-label="Tambah item"><Plus /></Button>
@@ -155,17 +155,21 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
 
       {keranjang.length > 0 && (
         <Card>
-          <CardContent className="grid gap-2 pt-4">
+          <CardContent className="grid grid-cols-1 gap-2 pt-4">
             {keranjang.map((k) => (
-              <div key={k.key} className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{k.nama}</div>
-                  <div className="text-xs text-muted-foreground">{rp(k.harga)}</div>
+              <div key={k.key} className="grid grid-cols-1 gap-1 border-b pb-2 last:border-b-0 last:pb-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="line-clamp-2 text-sm font-medium">{k.nama}</div>
+                    <div className="text-xs text-muted-foreground">{rp(k.harga)}</div>
+                  </div>
+                  <span className="whitespace-nowrap text-sm font-semibold">{rp(k.qty * k.harga)}</span>
                 </div>
-                <Button variant="outline" size="icon" onClick={() => ubahQty(k.key, -1)} aria-label="Kurangi">{k.qty === 1 ? <Trash2 /> : <Minus />}</Button>
-                <span className="w-6 text-center text-sm font-semibold">{k.qty}</span>
-                <Button variant="outline" size="icon" onClick={() => ubahQty(k.key, 1)} aria-label="Tambah"><Plus /></Button>
-                <span className="w-24 text-right text-sm font-semibold">{rp(k.qty * k.harga)}</span>
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="icon" onClick={() => ubahQty(k.key, -1)} aria-label="Kurangi">{k.qty === 1 ? <Trash2 /> : <Minus />}</Button>
+                  <span className="w-8 text-center text-sm font-semibold">{k.qty}</span>
+                  <Button variant="outline" size="icon" onClick={() => ubahQty(k.key, 1)} aria-label="Tambah"><Plus /></Button>
+                </div>
               </div>
             ))}
           </CardContent>
@@ -173,26 +177,26 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
       )}
 
       <Card>
-        <CardContent className="grid gap-3 pt-4">
-          <div className="grid gap-1.5">
+        <CardContent className="grid grid-cols-1 gap-3 pt-4">
+          <div className="grid grid-cols-1 gap-1.5">
             <Label>Tanggal</Label>
             <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid grid-cols-1 gap-1.5">
             <Label>Customer</Label>
             <Input list="daftar-customer" placeholder="Nama customer" value={nama} onChange={(e) => pilihNama(e.target.value)} />
             <datalist id="daftar-customer">{customers.map((c) => <option key={c.id} value={c.nama} />)}</datalist>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Input type="tel" inputMode="tel" placeholder="No. HP / WhatsApp" value={hp} onChange={(e) => setHp(e.target.value)} />
-            <Input placeholder="Alamat (opsional)" value={alamat} onChange={(e) => setAlamat(e.target.value)} />
+            <Input type="tel" inputMode="tel" placeholder="No. HP" value={hp} onChange={(e) => setHp(e.target.value)} />
+            <Input placeholder="Alamat" value={alamat} onChange={(e) => setAlamat(e.target.value)} />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Button variant={metode === "ambil" ? "default" : "outline"} onClick={() => setMetode("ambil")}>Ambil di toko</Button>
             <Button variant={metode === "kirim" ? "default" : "outline"} onClick={() => setMetode("kirim")}>Kirim</Button>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid grid-cols-1 gap-1.5">
             <Label>{metode === "kirim" ? "Tanggal kirim" : "Tanggal ambil (opsional)"}</Label>
             <Input type="date" value={tglKirim} onChange={(e) => setTglKirim(e.target.value)} />
           </div>
@@ -207,10 +211,10 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
       </Card>
 
       <Card>
-        <CardContent className="grid gap-3 pt-4">
+        <CardContent className="grid grid-cols-1 gap-3 pt-4">
           <div className="flex justify-between text-base font-bold"><span>Total</span><span>{rp(total)}</span></div>
-          <div className="grid grid-cols-[1fr_8rem] gap-2">
-            <Input type="number" inputMode="numeric" placeholder="Dibayar sekarang (0 = belum bayar)" value={bayar} onChange={(e) => setBayar(e.target.value)} />
+          <div className="grid grid-cols-2 gap-2">
+            <Input type="number" inputMode="numeric" placeholder="Dibayar (Rp)" value={bayar} onChange={(e) => setBayar(e.target.value)} />
             <NativeSelect value={metodeBayar} onChange={(e) => setMetodeBayar(e.target.value)}>
               <option value="tunai">Tunai</option>
               <option value="transfer">Transfer</option>

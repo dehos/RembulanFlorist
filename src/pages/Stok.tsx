@@ -38,7 +38,7 @@ export default function Stok() {
   const menipis = bahan.filter((b) => Number(b.stok) <= Number(b.stok_min))
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <div className="grid grid-cols-2 gap-2">
         <Button variant={seg === "produk" ? "default" : "outline"} onClick={() => setSeg("produk")}>Produk</Button>
         <Button variant={seg === "bahan" ? "default" : "outline"} onClick={() => setSeg("bahan")}>
@@ -157,18 +157,18 @@ function ProdukDialog({ item, bahan, resep, onClose, onSaved }: { item: Produk |
           <DialogTitle>{item === "baru" ? "Produk baru" : "Ubah produk"}</DialogTitle>
           <DialogDescription>Resep menentukan bahan yang berkurang otomatis saat produk terjual.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
-          <div className="grid gap-1.5"><Label>Nama</Label><Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Buket mawar merah" /></div>
+        <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-1.5"><Label>Nama</Label><Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Buket mawar merah" /></div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid gap-1.5"><Label>Kategori</Label><Input value={kategori} onChange={(e) => setKategori(e.target.value)} placeholder="Buket" /></div>
-            <div className="grid gap-1.5"><Label>Harga</Label><Input type="number" inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value)} /></div>
+            <div className="grid grid-cols-1 gap-1.5"><Label>Kategori</Label><Input value={kategori} onChange={(e) => setKategori(e.target.value)} placeholder="Buket" /></div>
+            <div className="grid grid-cols-1 gap-1.5"><Label>Harga</Label><Input type="number" inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value)} /></div>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} /> Aktif (tampil di halaman Jual)</label>
 
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             <Label>Resep bahan</Label>
             {rows.map((r, i) => (
-              <div key={i} className="grid grid-cols-[1fr_5rem_auto] gap-2">
+              <div key={i} className="grid grid-cols-[minmax(0,1fr)_5rem_auto] gap-2">
                 <NativeSelect value={r.bahan_id} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, bahan_id: e.target.value } : x)))}>
                   <option value="">Pilih bahan</option>
                   {bahan.map((b) => <option key={b.id} value={b.id}>{b.nama} ({b.satuan})</option>)}
@@ -236,13 +236,13 @@ function BahanDialog({ item, onClose, onSaved }: { item: Bahan | "baru" | null; 
           <DialogTitle>{item === "baru" ? "Bunga / bahan baru" : "Ubah bunga / bahan"}</DialogTitle>
           <DialogDescription>{item === "baru" ? "Isi stok awal bila sudah ada." : "Untuk mengubah jumlah stok, pakai tombol tambah stok."}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
-          <div className="grid gap-1.5"><Label>Nama</Label><Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Mawar merah" /></div>
+        <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-1 gap-1.5"><Label>Nama</Label><Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Mawar merah" /></div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="grid gap-1.5"><Label>Satuan</Label><Input value={satuan} onChange={(e) => setSatuan(e.target.value)} placeholder="tangkai" /></div>
-            <div className="grid gap-1.5"><Label>Stok minimum</Label><Input type="number" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} /></div>
+            <div className="grid grid-cols-1 gap-1.5"><Label>Satuan</Label><Input value={satuan} onChange={(e) => setSatuan(e.target.value)} placeholder="tangkai" /></div>
+            <div className="grid grid-cols-1 gap-1.5"><Label>Stok minimum</Label><Input type="number" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} /></div>
           </div>
-          {item === "baru" && <div className="grid gap-1.5"><Label>Stok awal</Label><Input type="number" inputMode="decimal" value={stok} onChange={(e) => setStok(e.target.value)} /></div>}
+          {item === "baru" && <div className="grid grid-cols-1 gap-1.5"><Label>Stok awal</Label><Input type="number" inputMode="decimal" value={stok} onChange={(e) => setStok(e.target.value)} /></div>}
           {err && <p className="text-sm text-destructive">{err}</p>}
           <div className="grid grid-cols-2 gap-2">
             {item !== "baru" ? <Button variant="destructive" onClick={hapus}>Hapus</Button> : <span />}
@@ -283,7 +283,7 @@ function AdjDialog({ item, onClose, onSaved }: { item: Bahan | null; onClose: ()
           <DialogTitle>Ubah stok {item?.nama}</DialogTitle>
           <DialogDescription>Stok sekarang {item ? Number(item.stok) : 0} {item?.satuan}. Isi angka negatif untuk mengurangi (layu, rusak).</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <Input type="number" inputMode="decimal" placeholder="Jumlah" value={qty} onChange={(e) => setQty(e.target.value)} autoFocus />
           <NativeSelect value={alasan} onChange={(e) => setAlasan(e.target.value)}>
             <option value="belanja">Belanja / masuk</option>

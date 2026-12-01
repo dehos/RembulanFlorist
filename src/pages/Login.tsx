@@ -32,12 +32,12 @@ export default function Login() {
           <CardTitle>Login Admin</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={masuk} className="grid gap-3">
-            <div className="grid gap-1.5">
+          <form onSubmit={masuk} className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 gap-1.5">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid grid-cols-1 gap-1.5">
               <Label htmlFor="pass">Password</Label>
               <Input id="pass" type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} required />
             </div>
