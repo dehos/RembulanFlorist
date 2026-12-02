@@ -12,7 +12,7 @@ export function bacaTema(): Tema {
 
 export function terapkanTema(t: Tema) {
   document.documentElement.dataset.theme = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "skeu" ? "#c9a043" : "#be185d")
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "skeu" ? "#e9e3d4" : "#be185d")
   try {
     localStorage.setItem(KEY, t)
   } catch {
