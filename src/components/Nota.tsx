@@ -37,7 +37,7 @@ export function teksWa(d: Detail) {
     sale.sisa > 0 ? `Sisa: ${rp(sale.sisa)}` : "Status: LUNAS",
     sale.metode === "kirim"
       ? `Dikirim ${tglId(sale.tgl_kirim)}${sale.alamat_kirim ? " ke " + sale.alamat_kirim : ""}`
-      : `Diambil ${sale.tgl_kirim ? tglId(sale.tgl_kirim) : "di toko"}`,
+      : "",
     pays.length ? "" : "",
     "Terima kasih 🌸",
   ]
@@ -100,9 +100,8 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
               </div>
             </div>
             <div className="text-xs text-muted-foreground">
-              {d.sale.metode === "kirim"
-                ? `Dikirim ${tglId(d.sale.tgl_kirim)}${d.sale.alamat_kirim ? " ke " + d.sale.alamat_kirim : ""}`
-                : `Diambil ${d.sale.tgl_kirim ? tglId(d.sale.tgl_kirim) : "di toko"}`}
+              {d.sale.metode === "kirim" &&
+                `Dikirim ${tglId(d.sale.tgl_kirim)}${d.sale.alamat_kirim ? " ke " + d.sale.alamat_kirim : ""}`}
               {d.sale.catatan && <div>Catatan: {d.sale.catatan}</div>}
             </div>
             <p className="text-center text-xs">Terima kasih 🌸</p>
