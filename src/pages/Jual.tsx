@@ -101,6 +101,8 @@ export default function Jual({ onToast }: { onToast: (m: string) => void }) {
               <button
                 key={p.id}
                 onClick={() => tambah(p)}
+                data-slot="tile"
+                data-selected={qty > 0}
                 className={"relative rounded-xl border bg-card p-3 text-left shadow-sm active:scale-[0.98] " + (qty > 0 ? "border-primary ring-1 ring-primary" : "")}
               >
                 <div className="line-clamp-2 text-sm font-medium">{p.nama}</div>
@@ -146,7 +148,7 @@ export default function Jual({ onToast }: { onToast: (m: string) => void }) {
                 autoComplete="off"
               />
               {saran.length > 0 && (
-                <div className="overflow-hidden rounded-md border bg-card shadow-sm">
+                <div data-slot="card" className="overflow-hidden rounded-md border bg-card shadow-sm">
                   {saran.map((c) => (
                     <button
                       key={c.id}
@@ -167,7 +169,7 @@ export default function Jual({ onToast }: { onToast: (m: string) => void }) {
         </Card>
       )}
 
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 rounded-xl border bg-card p-3 shadow-lg">
+      <div data-slot="card" className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 rounded-xl border bg-card p-3 shadow-lg">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-xs text-muted-foreground">{jumlahItem} item</div>

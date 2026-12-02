@@ -1,4 +1,4 @@
-# Penjualan Florist
+# Rembulan Florist
 
 Aplikasi pencatatan penjualan florist untuk dipakai di HP.
 

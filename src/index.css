@@ -93,3 +93,181 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* Nota selalu dicetak terang agar terbaca di kertas, apa pun temanya */
+@media print {
+  .print-area,
+  .print-area * {
+    color: #000 !important;
+    background: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .print-area {
+    background: #fff !important;
+  }
+}
+
+/* =====================================================================
+   Tema skeuomorphism: hitam + emas (mengikuti logo Rembulan Florist)
+   Permukaan timbul (tombol, kartu), kolom isian tenggelam, saklar fisik.
+   ===================================================================== */
+html[data-theme="skeu"] {
+  color-scheme: dark;
+  --background: #121315;
+  --foreground: #f3ead2;
+  --card: #1e2024;
+  --card-foreground: #f3ead2;
+  --popover: #1e2024;
+  --popover-foreground: #f3ead2;
+  --primary: #d9b24c;
+  --primary-foreground: #2a1d03;
+  --secondary: #2a2c30;
+  --secondary-foreground: #f3ead2;
+  --muted: #26282b;
+  --muted-foreground: #a8a08c;
+  --accent: #32343a;
+  --accent-foreground: #f3dd9b;
+  --destructive: #ee7560;
+  --success: #3f9b5d;
+  --warning: #cf8a1c;
+  --border: #35373c;
+  --input: #3a3c41;
+  --ring: #e8c766;
+}
+
+html[data-theme="skeu"] body {
+  background:
+    radial-gradient(900px 480px at 50% -60px, #2d2f34 0%, transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.014) 0 2px, transparent 2px 4px),
+    #121315;
+}
+
+/* Header = pelat kuningan, navigasi = panel logam gelap */
+html[data-theme="skeu"] .app-header {
+  background: linear-gradient(180deg, #f6e3a4 0%, #d9b24c 48%, #a87a22 100%);
+  color: #2a1d03;
+  border-bottom: 1px solid #6e4f12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 12px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="skeu"] .app-nav {
+  background: linear-gradient(180deg, #2a2c31 0%, #17181b 100%);
+  border-top-color: #3d3f45;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 -6px 16px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="skeu"] .app-nav button[data-active="true"] {
+  color: #f3dd9b;
+  text-shadow: 0 0 10px rgba(232, 199, 102, 0.55);
+}
+
+/* Kartu, ubin produk, dialog: panel timbul */
+html[data-theme="skeu"] [data-slot="card"],
+html[data-theme="skeu"] [data-slot="tile"],
+html[data-theme="skeu"] [data-slot="dialog-content"] {
+  background-image: linear-gradient(180deg, #282a2f 0%, #1c1e21 100%);
+  border-color: #3b3d43;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.5),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="skeu"] [data-slot="dialog-content"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 24px 48px rgba(0, 0, 0, 0.7);
+}
+html[data-theme="skeu"] [data-slot="tile"]:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-theme="skeu"] [data-slot="tile"][data-selected="true"] {
+  border-color: #d9b24c;
+  background-image: linear-gradient(180deg, #34301f 0%, #1f1d14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 233, 160, 0.25),
+    inset 0 0 0 1px rgba(217, 178, 76, 0.55),
+    0 0 14px rgba(217, 178, 76, 0.25),
+    0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Kolom isian: tenggelam (inset) */
+html[data-theme="skeu"] [data-slot="input"] {
+  background-color: #141517;
+  background-image: none;
+  border-color: #08090a;
+  color: var(--foreground);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Tombol: timbul, menekan saat disentuh */
+html[data-theme="skeu"] [data-slot="button"] {
+  border: 1px solid #4b4d54;
+  background-image: linear-gradient(180deg, #3b3d43 0%, #25272b 100%);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+html[data-theme="skeu"] [data-slot="button"][data-variant="default"] {
+  border-color: #7a5a1a;
+  background-image: linear-gradient(180deg, #f6e3a4 0%, #d9b24c 48%, #a87a22 100%);
+  color: #2a1d03;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(90, 60, 8, 0.45),
+    0 3px 7px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+html[data-theme="skeu"] [data-slot="button"][data-variant="destructive"] {
+  border-color: #6d1f12;
+  background-image: linear-gradient(180deg, #e0634c 0%, #b83a26 55%, #8f2a1a 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(60, 10, 4, 0.45),
+    0 3px 7px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+html[data-theme="skeu"] [data-slot="button"][data-variant="ghost"] {
+  border-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+}
+html[data-theme="skeu"] .app-header [data-slot="button"][data-variant="ghost"] {
+  color: #2a1d03;
+}
+html[data-theme="skeu"] [data-slot="button"]:not([data-variant="ghost"]):active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Lencana: kapsul mengkilap */
+html[data-theme="skeu"] [data-slot="badge"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Saklar: alur tenggelam + kenop logam */
+html[data-theme="skeu"] [data-slot="switch-track"] {
+  background-color: #141517;
+  background-image: none;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html[data-theme="skeu"] [data-slot="switch-track"][data-checked="true"] {
+  background-color: #b58b2e;
+  background-image: linear-gradient(180deg, #8f6a1c 0%, #d9b24c 100%);
+  box-shadow: inset 0 2px 6px rgba(60, 38, 4, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 10px rgba(217, 178, 76, 0.3);
+}
+html[data-theme="skeu"] [data-slot="switch-thumb"] {
+  background-image: linear-gradient(180deg, #ffffff 0%, #cfc7b2 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 0 #fff;
+}

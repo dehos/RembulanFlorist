@@ -6,14 +6,14 @@ const base =
 
 const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, type, ...props }, ref) => (
-    <input type={type} className={cn(base, "h-10 py-2", className)} ref={ref} {...props} />
+    <input type={type} data-slot="input" className={cn(base, "h-10 py-2", className)} ref={ref} {...props} />
   )
 )
 Input.displayName = "Input"
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
   ({ className, ...props }, ref) => (
-    <textarea className={cn(base, "min-h-16 resize-none py-2", className)} ref={ref} {...props} />
+    <textarea data-slot="input" className={cn(base, "min-h-16 resize-none py-2", className)} ref={ref} {...props} />
   )
 )
 Textarea.displayName = "Textarea"

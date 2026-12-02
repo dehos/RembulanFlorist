@@ -25,7 +25,8 @@ export async function muatDetail(saleId: number): Promise<Detail | null> {
 export function teksWa(d: Detail) {
   const { sale, cust, items, pays } = d
   const baris = [
-    `*Nota ${sale.no_nota}*`,
+    `*Rembulan Florist*`,
+    `Nota ${sale.no_nota}`,
     `Tanggal: ${tglId(sale.tanggal)}`,
     cust ? `Customer: ${cust.nama}` : "",
     "",
@@ -71,7 +72,7 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
         ) : (
           <div className="grid grid-cols-1 gap-3 text-sm">
             <div className="text-center">
-              <div className="text-lg font-bold">🌸 Florist</div>
+              <div className="text-lg font-bold">🌸 Rembulan Florist</div>
               <div className="text-xs text-muted-foreground">{d.sale.no_nota} · {tglId(d.sale.tanggal)}</div>
             </div>
             {d.cust && (
@@ -83,8 +84,8 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
             <div className="grid grid-cols-1 gap-1 border-y py-2">
               {d.items.map((i) => (
                 <div key={i.id} className="flex justify-between gap-2">
-                  <span>{i.nama} × {i.qty}</span>
-                  <span>{rp(i.qty * i.harga)}</span>
+                  <span className="min-w-0">{i.nama} × {i.qty}</span>
+                  <span className="shrink-0 whitespace-nowrap">{rp(i.qty * i.harga)}</span>
                 </div>
               ))}
               {d.sale.ongkir > 0 && (

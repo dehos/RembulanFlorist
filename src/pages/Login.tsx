@@ -1,5 +1,4 @@
 import { useState } from "react"
-import { Flower2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,10 +22,7 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-sm flex-col justify-center p-4">
-      <div className="mb-6 flex flex-col items-center gap-2 text-primary">
-        <Flower2 className="h-12 w-12" />
-        <h1 className="text-2xl font-bold">Penjualan Florist</h1>
-      </div>
+      <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="Rembulan Florist Jember" className="mx-auto mb-5 w-64 max-w-full rounded-2xl shadow-lg" />
       <Card>
         <CardHeader>
           <CardTitle>Login Admin</CardTitle>

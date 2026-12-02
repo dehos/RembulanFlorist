@@ -31,7 +31,7 @@ export default function Katalog() {
         <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Katalog masih kosong. Tambahkan bunga, warna cello, dan harganya.</CardContent></Card>
       )}
       {produk.map((p) => (
-        <button key={p.id} onClick={() => setEdit(p)} className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-sm">
+        <button key={p.id} onClick={() => setEdit(p)} data-slot="tile" className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-sm">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{p.nama}</div>
             <div className="text-xs text-muted-foreground">{p.warna_cello ? `Cello ${p.warna_cello}` : "Tanpa warna cello"}</div>

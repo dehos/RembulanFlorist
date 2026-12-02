@@ -60,6 +60,7 @@ export function DatePicker({
       <div className="flex gap-2">
         <button
           type="button"
+          data-slot="input"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           className={cn(
@@ -78,7 +79,7 @@ export function DatePicker({
       </div>
 
       {open && (
-        <div className="grid grid-cols-1 gap-2 rounded-xl border bg-card p-3 shadow-sm">
+        <div data-slot="card" className="grid grid-cols-1 gap-2 rounded-xl border bg-card p-3 shadow-sm">
           <Nav label={`${BULAN[view.m]} ${view.y}`} onPrev={() => geser(-1)} onNext={() => geser(1)} />
           <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
             {HARI.map((h) => <div key={h} className="py-1">{h}</div>)}
@@ -125,7 +126,7 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (v: 
     onChange(`${n.getFullYear()}-${pad(n.getMonth() + 1)}`)
   }
   return (
-    <div className="rounded-md border border-input bg-card px-1 shadow-xs">
+    <div data-slot="input" className="rounded-md border border-input bg-card px-1 shadow-xs">
       <Nav label={`${BULAN[m - 1]} ${y}`} onPrev={() => geser(-1)} onNext={() => geser(1)} />
     </div>
   )
