@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from "react"
 import { Minus, Plus, Search, Trash2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { hariIni, num, rp } from "@/lib/utils"
-import type { Customer, Produk } from "@/lib/types"
+import { labelProduk, type Customer, type Produk } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Input, NativeSelect, Textarea } from "@/components/ui/input"
+import { Input, Textarea } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { DatePicker } from "@/components/ui/date-picker"
+import { Segmented } from "@/components/ui/segmented"
 import NotaDialog from "@/components/Nota"
 
 type Baris = { key: string; produk_id: number | null; nama: string; harga: number; qty: number }
@@ -16,8 +18,7 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [cari, setCari] = useState("")
   const [keranjang, setKeranjang] = useState<Baris[]>([])
-  const [bebasNama, setBebasNama] = useState("")
-  const [bebasHarga, setBebasHarga] = useState("")
+  const [fokusNama, setFokusNama] = useState(false)
 
   const [tanggal, setTanggal] = useState(hariIni())
   const [nama, setNama] = useState("")
@@ -41,9 +42,14 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
   }, [])
 
   const tampil = useMemo(
-    () => produk.filter((p) => (p.nama + " " + p.kategori).toLowerCase().includes(cari.toLowerCase())),
+    () => produk.filter((p) => (p.nama + " " + p.warna_cello).toLowerCase().includes(cari.toLowerCase())),
     [produk, cari]
   )
+  const saran = useMemo(() => {
+    const q = nama.trim().toLowerCase()
+    if (!fokusNama || !q) return []
+    return customers.filter((c) => c.nama.toLowerCase().includes(q) && c.nama.toLowerCase() !== q).slice(0, 5)
+  }, [customers, nama, fokusNama])
   const subtotal = keranjang.reduce((a, b) => a + b.qty * b.harga, 0)
   const total = subtotal + num(ongkir)
   const sisa = Math.max(total - num(bayar), 0)
@@ -52,17 +58,11 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
     setKeranjang((k) => {
       const ada = k.find((x) => x.produk_id === p.id)
       if (ada) return k.map((x) => (x.produk_id === p.id ? { ...x, qty: x.qty + 1 } : x))
-      return [...k, { key: "p" + p.id, produk_id: p.id, nama: p.nama, harga: Number(p.harga), qty: 1 }]
+      return [...k, { key: "p" + p.id, produk_id: p.id, nama: labelProduk(p), harga: Number(p.harga), qty: 1 }]
     })
   }
   function ubahQty(key: string, d: number) {
     setKeranjang((k) => k.map((x) => (x.key === key ? { ...x, qty: x.qty + d } : x)).filter((x) => x.qty > 0))
-  }
-  function tambahBebas() {
-    if (!bebasNama.trim()) return
-    setKeranjang((k) => [...k, { key: "b" + Date.now(), produk_id: null, nama: bebasNama.trim(), harga: num(bebasHarga), qty: 1 }])
-    setBebasNama("")
-    setBebasHarga("")
   }
   function pilihNama(v: string) {
     setNama(v)
@@ -123,7 +123,7 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
       </div>
 
       {produk.length === 0 ? (
-        <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Belum ada produk. Tambahkan dulu di tab Stok.</CardContent></Card>
+        <Card><CardContent className="py-6 text-center text-sm text-muted-foreground">Belum ada produk. Tambahkan dulu di tab Katalog.</CardContent></Card>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           {tampil.map((p) => {
@@ -131,8 +131,8 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
             return (
               <button key={p.id} onClick={() => tambah(p)} className="relative rounded-xl border bg-card p-3 text-left shadow-sm active:scale-[0.98]">
                 <div className="line-clamp-2 text-sm font-medium">{p.nama}</div>
+                {p.warna_cello && <div className="text-xs text-muted-foreground">Cello {p.warna_cello}</div>}
                 <div className="mt-1 text-sm font-semibold text-primary">{rp(p.harga)}</div>
-                {p.kategori && <div className="text-xs text-muted-foreground">{p.kategori}</div>}
                 {qty > 0 && (
                   <span className="absolute right-2 top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{qty}</span>
                 )}
@@ -141,17 +141,6 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
           })}
         </div>
       )}
-
-      <Card>
-        <CardContent className="grid grid-cols-1 gap-2 pt-4">
-          <Label>Item di luar katalog</Label>
-          <div className="grid grid-cols-[minmax(0,1fr)_6rem_auto] gap-2">
-            <Input placeholder="Nama item" value={bebasNama} onChange={(e) => setBebasNama(e.target.value)} />
-            <Input type="number" inputMode="numeric" placeholder="Harga" value={bebasHarga} onChange={(e) => setBebasHarga(e.target.value)} />
-            <Button variant="secondary" size="icon" onClick={tambahBebas} aria-label="Tambah item"><Plus /></Button>
-          </div>
-        </CardContent>
-      </Card>
 
       {keranjang.length > 0 && (
         <Card>
@@ -180,12 +169,33 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
         <CardContent className="grid grid-cols-1 gap-3 pt-4">
           <div className="grid grid-cols-1 gap-1.5">
             <Label>Tanggal</Label>
-            <Input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
+            <DatePicker value={tanggal} onChange={(v) => setTanggal(v || hariIni())} />
           </div>
           <div className="grid grid-cols-1 gap-1.5">
             <Label>Customer</Label>
-            <Input list="daftar-customer" placeholder="Nama customer" value={nama} onChange={(e) => pilihNama(e.target.value)} />
-            <datalist id="daftar-customer">{customers.map((c) => <option key={c.id} value={c.nama} />)}</datalist>
+            <Input
+              placeholder="Nama customer"
+              value={nama}
+              onChange={(e) => pilihNama(e.target.value)}
+              onFocus={() => setFokusNama(true)}
+              onBlur={() => setTimeout(() => setFokusNama(false), 150)}
+              autoComplete="off"
+            />
+            {saran.length > 0 && (
+              <div className="overflow-hidden rounded-md border bg-card shadow-sm">
+                {saran.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => { pilihNama(c.nama); setFokusNama(false) }}
+                    className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-accent"
+                  >
+                    <span className="truncate">{c.nama}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{c.hp}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Input type="tel" inputMode="tel" placeholder="No. HP" value={hp} onChange={(e) => setHp(e.target.value)} />
@@ -198,7 +208,7 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
           </div>
           <div className="grid grid-cols-1 gap-1.5">
             <Label>{metode === "kirim" ? "Tanggal kirim" : "Tanggal ambil (opsional)"}</Label>
-            <Input type="date" value={tglKirim} onChange={(e) => setTglKirim(e.target.value)} />
+            <DatePicker value={tglKirim} onChange={setTglKirim} placeholder="Pilih tanggal" clearable={metode === "ambil"} />
           </div>
           {metode === "kirim" && (
             <>
@@ -213,14 +223,12 @@ export default function Jual({ onSaved }: { onSaved: () => void }) {
       <Card>
         <CardContent className="grid grid-cols-1 gap-3 pt-4">
           <div className="flex justify-between text-base font-bold"><span>Total</span><span>{rp(total)}</span></div>
-          <div className="grid grid-cols-2 gap-2">
-            <Input type="number" inputMode="numeric" placeholder="Dibayar (Rp)" value={bayar} onChange={(e) => setBayar(e.target.value)} />
-            <NativeSelect value={metodeBayar} onChange={(e) => setMetodeBayar(e.target.value)}>
-              <option value="tunai">Tunai</option>
-              <option value="transfer">Transfer</option>
-              <option value="qris">QRIS</option>
-            </NativeSelect>
-          </div>
+          <Input type="number" inputMode="numeric" placeholder="Dibayar (Rp)" value={bayar} onChange={(e) => setBayar(e.target.value)} />
+          <Segmented
+            value={metodeBayar}
+            onChange={setMetodeBayar}
+            options={[{ value: "tunai", label: "Tunai" }, { value: "transfer", label: "Transfer" }, { value: "qris", label: "QRIS" }]}
+          />
           <div className="flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => setBayar(String(total))}>Lunas</Button>
             <Button variant="secondary" size="sm" onClick={() => setBayar(String(Math.round(total / 2)))}>DP 50%</Button>

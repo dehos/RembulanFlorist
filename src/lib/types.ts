@@ -1,4 +1,4 @@
-export type Produk = { id: number; nama: string; kategori: string; harga: number; aktif: boolean }
+export type Produk = { id: number; nama: string; warna_cello: string; harga: number; aktif: boolean }
 export type Bahan = { id: number; nama: string; satuan: string; stok: number; stok_min: number }
 export type Resep = { produk_id: number; bahan_id: number; qty: number }
 export type Customer = { id: number; nama: string; hp: string; alamat: string }
@@ -21,3 +21,7 @@ export type Payment = { id: number; sale_id: number; tanggal: string; jumlah: nu
 
 export const statusBayar = (s: { total: number; dibayar: number }) =>
   Number(s.dibayar) >= Number(s.total) ? "lunas" : Number(s.dibayar) > 0 ? "dp" : "belum"
+
+// Nama yang dicetak di nota: "Mawar merah - cello hitam"
+export const labelProduk = (p: { nama: string; warna_cello?: string | null }) =>
+  p.warna_cello ? `${p.nama} - cello ${p.warna_cello}` : p.nama

@@ -8,11 +8,12 @@ Aplikasi pencatatan penjualan florist untuk dipakai di HP.
 - Login admin (Supabase Auth, tanpa pendaftaran mandiri)
 - **Jual**: pilih produk dari katalog, customer, ambil/kirim, pembayaran (lunas/DP), nota
 - **Pesanan**: daftar pesanan, catat pembayaran lanjutan (cicilan/pelunasan), nota cetak/WhatsApp
-- **Stok**: katalog produk, bunga & bahan, resep (stok bahan berkurang otomatis saat terjual)
-- **Laporan**: omzet, piutang, produk terlaris, pemakaian bahan, stok menipis
+- **Katalog**: daftar Bunga, Warna cello, dan Harga; penjualan hanya memilih dari katalog
+  (stok bunga/bahan disembunyikan sementara, tabelnya tetap ada di database)
+- **Laporan**: omzet, piutang, dan produk terlaris per bulan
 
 ## Database (Supabase)
-Tabel berawalan `fl_`: `fl_produk`, `fl_bahan`, `fl_resep`, `fl_customers`, `fl_sales`, `fl_sale_items`,
+Tabel berawalan `fl_`: `fl_produk` (nama, warna_cello, harga), `fl_bahan`, `fl_resep`, `fl_customers`, `fl_sales`, `fl_sale_items`,
 `fl_payments`, `fl_stock_moves`, `fl_admins`, view `fl_sales_ringkas`, dan fungsi `fl_buat_penjualan` / `fl_hapus_penjualan`.
 Akses dijaga RLS: hanya email yang ada di `fl_admins`.
 

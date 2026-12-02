@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button"
 import Login from "@/pages/Login"
 import Jual from "@/pages/Jual"
 import Pesanan from "@/pages/Pesanan"
-import Stok from "@/pages/Stok"
+import Katalog from "@/pages/Katalog"
 import Laporan from "@/pages/Laporan"
 
 const TABS = [
   { id: "jual", label: "Jual", icon: ShoppingCart },
   { id: "pesanan", label: "Pesanan", icon: ClipboardList },
-  { id: "stok", label: "Stok", icon: Package },
+  { id: "katalog", label: "Katalog", icon: Package },
   { id: "laporan", label: "Laporan", icon: BarChart3 },
 ] as const
 type TabId = (typeof TABS)[number]["id"]
@@ -49,7 +49,7 @@ export default function App() {
       <main className="flex-1 p-3 pb-24">
         {tab === "jual" && <Jual onSaved={() => setTab("pesanan")} />}
         {tab === "pesanan" && <Pesanan />}
-        {tab === "stok" && <Stok />}
+        {tab === "katalog" && <Katalog />}
         {tab === "laporan" && <Laporan />}
       </main>
 

@@ -6,9 +6,11 @@ import { statusBayar, type Customer, type Payment, type SaleItem, type SaleRingk
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Input, NativeSelect } from "@/components/ui/input"
+import { Input } from "@/components/ui/input"
+import { Segmented } from "@/components/ui/segmented"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import NotaDialog from "@/components/Nota"
+import Konfirmasi from "@/components/Konfirmasi"
 
 type Filter = "semua" | "belum" | "kirim"
 const LABEL = { lunas: "Lunas", dp: "Belum lunas", belum: "Belum bayar" } as const
@@ -103,6 +105,7 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
   const [metode, setMetode] = useState("tunai")
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
+  const [tanyaHapus, setTanyaHapus] = useState(false)
 
   const muat = useCallback(async () => {
     if (!saleId) return
@@ -137,7 +140,7 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
   }
 
   async function hapus() {
-    if (!sale || !confirm("Hapus pesanan ini? Stok bahan akan dikembalikan.")) return
+    if (!sale) return
     setBusy(true)
     const { error } = await supabase.rpc("fl_hapus_penjualan", { p_id: sale.id })
     setBusy(false)
@@ -178,14 +181,12 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
 
             {Number(sale.sisa) > 0 && (
               <div className="grid grid-cols-1 gap-2">
-                <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
-                  <Input type="number" inputMode="numeric" placeholder="Jumlah bayar" value={jumlah} onChange={(e) => setJumlah(e.target.value)} />
-                  <NativeSelect value={metode} onChange={(e) => setMetode(e.target.value)}>
-                    <option value="tunai">Tunai</option>
-                    <option value="transfer">Transfer</option>
-                    <option value="qris">QRIS</option>
-                  </NativeSelect>
-                </div>
+                <Input type="number" inputMode="numeric" placeholder="Jumlah bayar" value={jumlah} onChange={(e) => setJumlah(e.target.value)} />
+                <Segmented
+                  value={metode}
+                  onChange={setMetode}
+                  options={[{ value: "tunai", label: "Tunai" }, { value: "transfer", label: "Transfer" }, { value: "qris", label: "QRIS" }]}
+                />
                 <div className="flex gap-2">
                   <Button variant="secondary" size="sm" onClick={() => setJumlah(String(sale.sisa))}>Isi sisa</Button>
                   <Button className="flex-1" onClick={tambahBayar} disabled={busy}>Catat pembayaran</Button>
@@ -195,10 +196,18 @@ function DetailDialog({ saleId, onClose, onChanged, onNota }: { saleId: number |
             {err && <p className="text-sm text-destructive">{err}</p>}
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => onNota(sale.id)}><FileText /> Nota</Button>
-              <Button variant="destructive" onClick={hapus} disabled={busy}><Trash2 /> Hapus</Button>
+              <Button variant="destructive" onClick={() => setTanyaHapus(true)} disabled={busy}><Trash2 /> Hapus</Button>
             </div>
           </div>
         )}
+        <Konfirmasi
+          open={tanyaHapus}
+          judul="Hapus pesanan ini?"
+          deskripsi="Pesanan beserta pembayarannya akan dihapus dan tidak bisa dikembalikan."
+          busy={busy}
+          onOk={() => { setTanyaHapus(false); hapus() }}
+          onClose={() => setTanyaHapus(false)}
+        />
       </DialogContent>
     </Dialog>
   )
