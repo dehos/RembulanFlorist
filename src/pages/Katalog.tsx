@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import Konfirmasi from "@/components/Konfirmasi"
+import PengaturanNota from "@/components/PengaturanNota"
 
 export default function Katalog() {
   const [produk, setProduk] = useState<Produk[]>([])
@@ -39,6 +40,7 @@ export default function Katalog() {
           <div className="whitespace-nowrap font-semibold text-primary">{rp(p.harga)}</div>
         </button>
       ))}
+      <PengaturanNota />
       <ProdukDialog item={edit} onClose={() => setEdit(null)} onSaved={muat} />
     </div>
   )

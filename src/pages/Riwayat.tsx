@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { FileText, Trash2 } from "lucide-react"
+import { FileText, Pencil, Trash2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { hariIni, rp, tglId } from "@/lib/utils"
 import type { Customer, SaleItem, SaleRingkas } from "@/lib/types"
@@ -10,7 +10,7 @@ import { MonthPicker } from "@/components/ui/date-picker"
 import NotaDialog from "@/components/Nota"
 import Konfirmasi from "@/components/Konfirmasi"
 
-export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
+export default function Riwayat({ onToast, onUbah }: { onToast: (m: string) => void; onUbah: (id: number) => void }) {
   const [bulan, setBulan] = useState(hariIni().slice(0, 7))
   const [sales, setSales] = useState<SaleRingkas[]>([])
   const [items, setItems] = useState<Record<number, SaleItem[]>>({})
@@ -18,6 +18,7 @@ export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState("")
   const [rekap, setRekap] = useState(false)
+  const [harian, setHarian] = useState(false)
   const [notaId, setNotaId] = useState<number | null>(null)
   const [hapusId, setHapusId] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -50,7 +51,13 @@ export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
   const ringkas = useMemo(() => {
     const per: Record<string, number> = {}
     Object.values(items).flat().forEach((i) => (per[i.nama] = (per[i.nama] || 0) + i.qty))
+    const hari: Record<string, { n: number; total: number }> = {}
+    sales.forEach((r) => {
+      const h = hari[r.tanggal] || { n: 0, total: 0 }
+      hari[r.tanggal] = { n: h.n + 1, total: h.total + Number(r.total) }
+    })
     return {
+      hari: Object.entries(hari).sort((p, q) => (p[0] < q[0] ? 1 : -1)),
       omzet: sales.reduce((x, r) => x + Number(r.total), 0),
       belum: sales.reduce((x, r) => x + Number(r.sisa), 0),
       produk: Object.entries(per).sort((p, q) => q[1] - p[1]),
@@ -92,6 +99,32 @@ export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
         </CardContent></Card>
       </div>
 
+      {bulan === hariIni().slice(0, 7) && (
+        <Card><CardContent className="flex items-center justify-between gap-2 pt-4">
+          <div>
+            <div className="text-xs text-muted-foreground">Hari ini ({ringkas.hari.find((h) => h[0] === hariIni())?.[1].n || 0} transaksi)</div>
+            <div className="truncate text-lg font-bold">{rp(ringkas.hari.find((h) => h[0] === hariIni())?.[1].total || 0)}</div>
+          </div>
+        </CardContent></Card>
+      )}
+
+      {ringkas.hari.length > 0 && (
+        <Card>
+          <CardContent className="grid grid-cols-1 gap-1 pt-4 text-sm">
+            <button type="button" onClick={() => setHarian((r) => !r)} className="flex items-center justify-between text-left font-semibold">
+              <span>Rekap harian</span>
+              <span className="text-xs font-normal text-primary">{harian ? "Sembunyikan" : "Lihat"}</span>
+            </button>
+            {harian && ringkas.hari.map(([t, h]) => (
+              <div key={t} className="flex justify-between gap-2">
+                <span className="min-w-0">{tglId(t)} <span className="text-xs text-muted-foreground">({h.n})</span></span>
+                <span className="shrink-0 whitespace-nowrap font-semibold">{rp(h.total)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       {ringkas.produk.length > 0 && (
         <Card>
           <CardContent className="grid grid-cols-1 gap-1 pt-4 text-sm">
@@ -118,7 +151,7 @@ export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{(s.customer_id && cust[s.customer_id]?.nama) || "Tanpa nama"}</div>
-                  <div className="text-xs text-muted-foreground">{tglId(s.tanggal)}</div>
+                  <div className="text-xs text-muted-foreground">{s.no_nota} · {tglId(s.tanggal)}</div>
                 </div>
                 {Number(s.sisa) > 0 ? <Badge variant="warning">Belum lunas</Badge> : <Badge variant="success">Lunas</Badge>}
               </div>
@@ -133,6 +166,7 @@ export default function Riwayat({ onToast }: { onToast: (m: string) => void }) {
                 <div className="flex shrink-0 gap-1">
                   {Number(s.sisa) > 0 && <Button size="sm" onClick={() => tandaiLunas(s)}>Lunas</Button>}
                   <Button size="sm" variant="outline" onClick={() => setNotaId(s.id)}><FileText /> Nota</Button>
+                  <Button size="icon" variant="ghost" onClick={() => onUbah(s.id)} aria-label="Ubah"><Pencil /></Button>
                   <Button size="icon" variant="ghost" onClick={() => setHapusId(s.id)} aria-label="Hapus"><Trash2 /></Button>
                 </div>
               </div>

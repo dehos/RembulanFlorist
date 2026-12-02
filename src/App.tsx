@@ -22,6 +22,7 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<TabId>("jual")
   const [toast, setToast] = useState("")
+  const [editId, setEditId] = useState<number | null>(null)
   const [tema, setTema] = useState<Tema>(bacaTema())
   const timer = useRef<ReturnType<typeof setTimeout>>()
 
@@ -67,8 +68,8 @@ export default function App() {
       </header>
 
       <main className="flex-1 p-3 pb-24">
-        {tab === "jual" && <Jual onToast={tampilToast} />}
-        {tab === "riwayat" && <Riwayat onToast={tampilToast} />}
+        {tab === "jual" && <Jual key={editId ?? "baru"} onToast={tampilToast} editId={editId} onSelesai={() => { if (editId) setTab("riwayat"); setEditId(null) }} />}
+        {tab === "riwayat" && <Riwayat onToast={tampilToast} onUbah={(id) => { setEditId(id); setTab("jual") }} />}
         {tab === "katalog" && <Katalog />}
       </main>
 
@@ -85,7 +86,7 @@ export default function App() {
             return (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id)}
+                onClick={() => { setEditId(null); setTab(t.id) }}
                 data-active={tab === t.id}
                 className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-xs", tab === t.id ? "font-semibold text-primary" : "text-muted-foreground")}
               >

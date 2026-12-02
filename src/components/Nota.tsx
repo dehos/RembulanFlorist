@@ -2,45 +2,47 @@ import { useEffect, useState } from "react"
 import { MessageCircle, Printer } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { nomorWa, rp, tglId } from "@/lib/utils"
-import { statusBayar, type Customer, type Payment, type SaleItem, type SaleRingkas } from "@/lib/types"
+import { statusBayar, type Customer, type Pengaturan, type SaleItem, type SaleRingkas } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 const STATUS_LABEL = { lunas: "LUNAS", dp: "BELUM LUNAS", belum: "BELUM BAYAR" } as const
 
-type Detail = { sale: SaleRingkas; cust: Customer | null; items: SaleItem[]; pays: Payment[] }
+type Detail = { sale: SaleRingkas; cust: Customer | null; items: SaleItem[]; set: Pengaturan }
+
+const PENGATURAN_AWAL: Pengaturan = { alamat: "", telepon: "", penutup: "Terima kasih 🌸" }
 
 export async function muatDetail(saleId: number): Promise<Detail | null> {
   const { data: sale } = await supabase.from("fl_sales_ringkas").select("*").eq("id", saleId).maybeSingle()
   if (!sale) return null
-  const [c, i, p] = await Promise.all([
+  const [c, i, st] = await Promise.all([
     sale.customer_id ? supabase.from("fl_customers").select("*").eq("id", sale.customer_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("fl_sale_items").select("*").eq("sale_id", saleId).order("id"),
-    supabase.from("fl_payments").select("*").eq("sale_id", saleId).order("id"),
+    supabase.from("fl_pengaturan").select("alamat,telepon,penutup").eq("id", 1).maybeSingle(),
   ])
-  return { sale: sale as SaleRingkas, cust: (c.data as Customer) || null, items: (i.data as SaleItem[]) || [], pays: (p.data as Payment[]) || [] }
+  return { sale: sale as SaleRingkas, cust: (c.data as Customer) || null, items: (i.data as SaleItem[]) || [], set: (st.data as Pengaturan) || PENGATURAN_AWAL }
 }
 
 export function teksWa(d: Detail) {
-  const { sale, cust, items, pays } = d
+  const { sale, cust, items, set } = d
   const baris = [
     `*Rembulan Florist*`,
+    set.alamat,
+    set.telepon ? `Telp: ${set.telepon}` : "",
+    "",
     `Nota ${sale.no_nota}`,
     `Tanggal: ${tglId(sale.tanggal)}`,
     cust ? `Customer: ${cust.nama}` : "",
     "",
     ...items.map((i) => `- ${i.nama} x${i.qty} = ${rp(i.qty * i.harga)}`),
-    sale.ongkir > 0 ? `- Ongkir = ${rp(sale.ongkir)}` : "",
     "",
     `*Total: ${rp(sale.total)}*`,
     `Dibayar: ${rp(sale.dibayar)}`,
     sale.sisa > 0 ? `Sisa: ${rp(sale.sisa)}` : "Status: LUNAS",
-    sale.metode === "kirim"
-      ? `Dikirim ${tglId(sale.tgl_kirim)}${sale.alamat_kirim ? " ke " + sale.alamat_kirim : ""}`
-      : "",
-    pays.length ? "" : "",
-    "Terima kasih 🌸",
+    sale.catatan ? `Catatan: ${sale.catatan}` : "",
+    "",
+    set.penutup,
   ]
   return baris.filter((x, idx, arr) => !(x === "" && arr[idx - 1] === "")).join("\n")
 }
@@ -73,6 +75,8 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
           <div className="grid grid-cols-1 gap-3 text-sm">
             <div className="text-center">
               <div className="text-lg font-bold">🌸 Rembulan Florist</div>
+              {d.set.alamat && <div className="text-xs">{d.set.alamat}</div>}
+              {d.set.telepon && <div className="text-xs">Telp: {d.set.telepon}</div>}
               <div className="text-xs text-muted-foreground">{d.sale.no_nota} · {tglId(d.sale.tanggal)}</div>
             </div>
             {d.cust && (
@@ -88,9 +92,6 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
                   <span className="shrink-0 whitespace-nowrap">{rp(i.qty * i.harga)}</span>
                 </div>
               ))}
-              {d.sale.ongkir > 0 && (
-                <div className="flex justify-between"><span>Ongkir</span><span>{rp(d.sale.ongkir)}</span></div>
-              )}
             </div>
             <div className="grid grid-cols-1 gap-1">
               <div className="flex justify-between text-base font-bold"><span>Total</span><span>{rp(d.sale.total)}</span></div>
@@ -101,11 +102,9 @@ export default function NotaDialog({ saleId, onClose }: { saleId: number | null;
               </div>
             </div>
             <div className="text-xs text-muted-foreground">
-              {d.sale.metode === "kirim" &&
-                `Dikirim ${tglId(d.sale.tgl_kirim)}${d.sale.alamat_kirim ? " ke " + d.sale.alamat_kirim : ""}`}
               {d.sale.catatan && <div>Catatan: {d.sale.catatan}</div>}
             </div>
-            <p className="text-center text-xs">Terima kasih 🌸</p>
+            <p className="text-center text-xs">{d.set.penutup}</p>
             <div className="no-print grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => window.print()}><Printer /> Cetak</Button>
               <Button onClick={kirimWa}><MessageCircle /> WhatsApp</Button>
