@@ -26,3 +26,14 @@ export const num = (v: unknown) => {
   const n = Number(v)
   return Number.isFinite(n) ? n : 0
 }
+
+// Perkecil foto sebelum diunggah (sisi terpanjang maks 1000 px, JPEG) agar hemat kuota penyimpanan gratis
+export async function kecilkan(file: File, maks = 1000, mutu = 0.82): Promise<Blob> {
+  const bmp = await createImageBitmap(file)
+  const skala = Math.min(1, maks / Math.max(bmp.width, bmp.height))
+  const c = document.createElement("canvas")
+  c.width = Math.round(bmp.width * skala)
+  c.height = Math.round(bmp.height * skala)
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height)
+  return new Promise((ok, gagal) => c.toBlob((b) => (b ? ok(b) : gagal(new Error("Gagal memproses foto"))), "image/jpeg", mutu))
+}

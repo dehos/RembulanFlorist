@@ -1,4 +1,4 @@
-export type Produk = { id: number; nama: string; warna_cello: string; harga: number; aktif: boolean }
+export type Produk = { id: number; nama: string; warna_cello: string; harga: number; aktif: boolean; foto_url: string; keterangan: string }
 export type Pengaturan = { alamat: string; telepon: string; penutup: string }
 export type Customer = { id: number; nama: string; hp: string; alamat: string }
 export type SaleRingkas = {
